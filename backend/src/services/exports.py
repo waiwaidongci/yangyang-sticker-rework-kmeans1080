@@ -7,6 +7,7 @@ from src.domain.contract import RESOURCE
 from src.enums import Verdict
 from src.errors import Problem
 from src.models import reviews, runs
+from src.services.verification import assert_run_claim_allowed
 
 
 def publication(run_id):
@@ -45,6 +46,9 @@ def render_csv(release):
 
 def allocation(run_id, capacity):
     released = publication(run_id)
+    # Board-governance hold: a linked edition suspended by a late label-change
+    # finding pauses order claiming even though the run itself was approved.
+    assert_run_claim_allowed(run_id)
     plan = handoff.plan(released["artifact"]["records"], capacity)
     return {
         **plan,
